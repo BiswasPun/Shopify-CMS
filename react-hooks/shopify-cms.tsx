@@ -20,12 +20,10 @@ function makeStore<S>(defaultValue: S, displayName = "") {
   return { Provider, useStore };
 }
 
-const { Provider, useStore } = makeStore<{
-  global: GlobalSettings | null;
-  globalSections: Sections[];
-  sectionOrder: string[];
-  sections: Sections[];
-}>({ global: null, sections: [], sectionOrder: [], globalSections: [] }, "ShopifyThemeStore");
+const { Provider, useStore } = makeStore<{ global: GlobalSettings | null; sections: Sections[] }>(
+  { global: null, sections: [] },
+  "ShopifyThemeStore"
+);
 
 export const useShopifyData = useStore;
 export const ShopifyDataProvider = Provider;
@@ -36,7 +34,7 @@ type ShopifyCmsProps = {
 };
 
 export const InitShopifyCms: FC<PropsWithChildren> = ({ children }) => {
-  const [{ global, sections, sectionOrder, globalSections }, setShopifyData] = useShopifyData();
+  const [{ global, sections }, setShopifyData] = useShopifyData();
   const [isThemeEditor, setIsThemeEditor] = useState(false);
 
   const sendSectionSizes = useCallback((e, currentSections = sections) => {
@@ -78,12 +76,7 @@ export const InitShopifyCms: FC<PropsWithChildren> = ({ children }) => {
       }
       document.body.classList.add("overflow-hidden");
 
-      setShopifyData((current) => ({
-        global: e.data.global,
-        sections: e.data.sections,
-        sectionOrder: e.data.sections.map(({ id }) => id),
-        globalSections: e.data.sections.filter((section) => section.global),
-      }));
+      setShopifyData((current) => ({ global: e.data.global, sections: e.data.sections }));
 
       setTimeout(
         () => {
@@ -123,16 +116,10 @@ export const ShopifyCms: FC<PropsWithChildren<ShopifyCmsProps>> = ({
   children,
 }) => {
   return (
-    <ShopifyDataProvider
-      init={{
-        global: global,
-        sections: sections,
-        sectionOrder: sections.map(({ id }) => id),
-        /* @ts-ignore */
-        globalSections: sections.filter((section) => section.global),
-      }}
-    >
-      <InitShopifyCms>{children}</InitShopifyCms>
-    </ShopifyDataProvider>
+    <>
+      <ShopifyDataProvider init={{ sections: sections, global: global }}>
+        <InitShopifyCms>{children}</InitShopifyCms>
+      </ShopifyDataProvider>
+    </>
   );
 };
